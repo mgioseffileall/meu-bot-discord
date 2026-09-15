@@ -132,7 +132,11 @@ async def clear(ctx: commands.Context, quantidade: int):
 @bot.hybrid_command(name="mute", description="Silencia um membro por um tempo (timeout)")
 @commands.has_permissions(moderate_members=True)
 async def mute(ctx: commands.Context, membro: discord.Member, minutos: int, *, motivo: str = "Não especificado"):
-    await membro.timeout(datetime.timedelta(minutes=minutos), reason=motivo)
+    try:
+        await membro.timeout(datetime.timedelta(minutes=minutos), reason=motivo)
+    except discord.Forbidden:
+        await ctx.send("🚫 Não consigo silenciar esse membro — o Discord não permite timeout em administradores/dono do servidor.", ephemeral=True)
+        return
     await ctx.send(f"🔇 {membro.mention} foi silenciado por {minutos} minuto(s). Motivo: {motivo}", ephemeral=True)
 
 
@@ -237,5 +241,9 @@ async def on_command_error(ctx: commands.Context, error: commands.CommandError):
         await ctx.send(f"❓ Faltou um argumento: `{error.param.name}`.")
     else:
         print(f"Erro não tratado: {error}")
+        try:
+            await ctx.send("⚠️ Deu um erro inesperado rodando esse comando.", ephemeral=True)
+        except discord.HTTPException:
+            pass
 
 bot.run(TOKEN)
