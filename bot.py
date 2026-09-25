@@ -181,7 +181,8 @@ async def userinfo(ctx: commands.Context, membro: discord.Member = None):
     embed.add_field(name="ID", value=membro.id, inline=False)
     embed.add_field(name="Conta criada em", value=discord.utils.format_dt(membro.created_at, "D"), inline=False)
     embed.add_field(name="Entrou no servidor em", value=discord.utils.format_dt(membro.joined_at, "D"), inline=False)
-    embed.add_field(name="Cargo mais alto", value=membro.top_role.mention, inline=False)
+    cargo = membro.top_role.mention if len(membro.roles) > 1 else "Nenhum"
+    embed.add_field(name="Cargo mais alto", value=cargo, inline=False)
     await ctx.send(embed=embed)
 
 
